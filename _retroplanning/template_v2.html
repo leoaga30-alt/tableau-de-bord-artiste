@@ -445,7 +445,7 @@ function ecarterPiste(code){
 function vToday(){
   const ph = phrase();
   const h = new Date().getHours();
-  const hello = h < 5 ? (h < 5 ? 'Bonne nuit' : h < 18 ? 'Bonjour' : 'Bonsoir') + (PRENOM ? ' ' + PRENOM : '') + '.';
+  const hello = (h < 5 ? 'Bonne nuit' : h < 18 ? 'Bonjour' : 'Bonsoir') + (PRENOM ? ' ' + PRENOM : '') + '.';
   const nRel = C.attentes.filter(a => a.relance).length;
   const vb = DATA.veille && DATA.veille.fichier && V.vu !== DATA.veille.date ? `<div class="vban"><span class="orb s" style="${orb('aides')}"></span><span><b>Rapport de veille du ${court(DATA.veille.date)}</b> · ${DATA.veille.ok||0} pistes, ${DATA.veille.a_verifier||0} à vérifier</span><button class="btn sm" onclick="V.vu='${DATA.veille.date}';save();openDoc('${esc(DATA.veille.fichier)}')">Lire</button></div>` : '';
   const stages = [['reperee','Repérées'],['a_preparer','À préparer'],['envoyee','Envoyées'],['en_discussion','En discussion'],['confirmee','Confirmées']];
