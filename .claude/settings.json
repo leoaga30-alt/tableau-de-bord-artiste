@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 _retroplanning/build.py)",
+      "Bash(python3 \"_retroplanning/build.py\")",
+      "Bash(python3 _retroplanning/sync_etat.py)",
+      "Bash(python3 _retroplanning/sync_etat.py --auto)",
+      "Bash(python3 _retroplanning/sync_etat.py --valider)",
+      "Bash(python3 _retroplanning/crm.py check)",
+      "Bash(python3 _retroplanning/crm.py resume)",
+      "Bash(python3 _retroplanning/insta.py vus)",
+      "Bash(python3 _retroplanning/reco.py contexte)",
+      "Bash(python3 _retroplanning/reco.py adresses)",
+      "Bash(python3 \"VEILLE/_outil/veille_diff.py\")",
+      "Bash(python3 VEILLE/_outil/veille_diff.py)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/_retroplanning/sync_etat.py\" --auto --hook 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "Synchro du tableau de bord"
+          }
+        ]
+      }
+    ]
+  }
+}

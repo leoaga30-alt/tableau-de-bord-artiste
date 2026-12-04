@@ -1,0 +1,18 @@
+{
+  "prenom": "",
+  "nom": "",
+  "projet": "",
+  "initiales": "",
+  "objectif_concerts": 10,
+  "angles": {
+    "aides": "Aides",
+    "residence": "Résidences",
+    "expo": "Expo",
+    "tournee": "Dates",
+    "podcast": "Podcast"
+  },
+  "instagram": {
+    "compte": "",
+    "collection": ""
+  }
+}

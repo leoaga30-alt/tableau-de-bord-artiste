@@ -1,0 +1,32 @@
+{
+  "genere_pour": "",
+  "angles": [
+    {
+      "id": "aides",
+      "titre": "Aides",
+      "couleur": "#1d4ed8"
+    },
+    {
+      "id": "residence",
+      "titre": "Résidence",
+      "couleur": "#4d7c0f"
+    },
+    {
+      "id": "expo",
+      "titre": "Expo / Art",
+      "couleur": "#a21caf"
+    },
+    {
+      "id": "tournee",
+      "titre": "Tournée / dates",
+      "couleur": "#0f766e"
+    },
+    {
+      "id": "podcast",
+      "titre": "Podcast / doc",
+      "couleur": "#b45309"
+    }
+  ],
+  "chantiers": [],
+  "jalons": []
+}

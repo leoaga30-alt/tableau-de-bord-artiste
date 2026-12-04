@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "maj": null,
+  "lisez_moi": "Base CRM du tableau de bord. Les tâches restent dans taches.json (mêmes id) ; ici on les rattache aux démarches (opportunites) et aux projets. Contrôle : python3 _retroplanning/crm.py check. Champ reponse_attendue (date, 'commission' ou 'jury') : pas de relance proposée, on attend. recos : une recommandation par jour, écrite par l'agent du matin ; la page affiche la plus récente.",
+  "etapes": [
+    {
+      "id": "reperee",
+      "titre": "Repérée",
+      "ouverte": true
+    },
+    {
+      "id": "a_preparer",
+      "titre": "À préparer",
+      "ouverte": true
+    },
+    {
+      "id": "envoyee",
+      "titre": "Envoyée",
+      "ouverte": true,
+      "relance_jours": 14
+    },
+    {
+      "id": "relancee",
+      "titre": "Relancée",
+      "ouverte": true,
+      "relance_jours": 14
+    },
+    {
+      "id": "en_discussion",
+      "titre": "En discussion",
+      "ouverte": true
+    },
+    {
+      "id": "confirmee",
+      "titre": "Confirmée",
+      "ouverte": true
+    },
+    {
+      "id": "terminee",
+      "titre": "Terminée",
+      "ouverte": false
+    },
+    {
+      "id": "refusee",
+      "titre": "Refusée",
+      "ouverte": false
+    },
+    {
+      "id": "abandonnee",
+      "titre": "Abandonnée",
+      "ouverte": false
+    }
+  ],
+  "types_structure": [
+    "lieu",
+    "festival",
+    "residence",
+    "financeur",
+    "label",
+    "media",
+    "structure"
+  ],
+  "objectifs": [],
+  "personnes": [],
+  "structures": [],
+  "opportunites": [],
+  "projets": [],
+  "evenements": [],
+  "interactions": [],
+  "recos": []
+}

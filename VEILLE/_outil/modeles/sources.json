@@ -1,0 +1,36 @@
+{
+  "maj": null,
+  "lisez_moi": "Pages surveillées par veille_diff.py (url renseignée) et structures à couvrir par l'agent. Une source sans url est à trouver par l'agent lors d'un passage complet ; il l'ajoute avec a_valider: true. À adapter à ton profil (Claude le fait à l'installation).",
+  "pages": [
+    {
+      "nom": "Mon Projet Musique, répertoire des aides de la filière musicale",
+      "categorie": "agregateur",
+      "url": "https://www.monprojetmusique.fr/"
+    },
+    {
+      "nom": "CNM, aides et appels",
+      "categorie": "aide"
+    },
+    {
+      "nom": "Adami, aides aux projets",
+      "categorie": "aide"
+    },
+    {
+      "nom": "SACEM, aides et programmes",
+      "categorie": "aide"
+    }
+  ],
+  "agregateurs": [
+    {
+      "nom": "On the Move (mobilité artistique, appels internationaux)",
+      "categorie": "agregateur"
+    },
+    {
+      "nom": "TransArtists (résidences d'artistes)",
+      "categorie": "agregateur"
+    }
+  ],
+  "recherches": [],
+  "lieux_reference": "",
+  "a_valider": []
+}
