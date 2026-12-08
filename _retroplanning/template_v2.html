@@ -186,6 +186,10 @@ main>*,.row3>*,.tiles>*,.projs>*,.docs>*{min-width:0}
 .avs .tipb small{display:block;color:#ffffffa8;font-size:11.5px;font-weight:400;margin-top:2px}.avs .tipb:after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--fg)}
 .avs>span:first-child .tipb,.avs>span:nth-child(2) .tipb{left:-4px;transform:none}.avs>span:first-child .tipb:after,.avs>span:nth-child(2) .tipb:after{left:18px}
 .avs>span:hover .tipb{display:block}
+.pts i{position:relative;cursor:pointer;transition:transform .15s}.pts i:hover{transform:scale(1.35);z-index:5}
+.pts .tipb{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--fg);color:#fff;border-radius:11px;padding:8px 11px;font:500 12.5px -apple-system,sans-serif;font-style:normal;line-height:1.35;white-space:nowrap;z-index:30;box-shadow:0 8px 22px #00000030;pointer-events:none}
+.pts .tipb small{display:block;color:#ffffffa8;font-size:11.5px;font-weight:400;margin-top:2px}.pts .tipb:after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--fg)}
+.pts i:hover .tipb{display:block}.st-reperee .pts .tipb{left:-6px;transform:none}.st-reperee .pts .tipb:after{left:10px}.st-confirmee .pts .tipb{left:auto;right:-6px;transform:none}.st-confirmee .pts .tipb:after{left:auto;right:6px}
 .wact{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .relp{border:0;background:none;padding:0;font:500 13px -apple-system,sans-serif;color:#c2410c;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.relp:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff6a3d}.relp:hover{text-decoration:underline}
 .st-reperee{--sb:#ffffff}.st-a_preparer{--sb:#fff7ee}.st-envoyee{--sb:#ffecda}.st-en_discussion{--sb:#f4f1dd}.st-confirmee{--sb:#e2f0da}
@@ -451,7 +455,7 @@ function vToday(){
   const vb = DATA.veille && DATA.veille.fichier && V.vu !== DATA.veille.date ? `<div class="vban"><span class="orb s" style="${orb('aides')}"></span><span><b>Rapport de veille du ${court(DATA.veille.date)}</b> · ${DATA.veille.ok||0} pistes, ${DATA.veille.a_verifier||0} à vérifier</span><button class="btn sm" onclick="V.vu='${DATA.veille.date}';save();openDoc('${esc(DATA.veille.fichier)}')">Lire</button></div>` : '';
   const stages = [['reperee','Repérées'],['a_preparer','À préparer'],['envoyee','Envoyées'],['en_discussion','En discussion'],['confirmee','Confirmées']];
   const pipe = stages.map(([e,n]) => { const os = CRM.opportunites.filter(o => o.etape === e || (e === 'envoyee' && o.etape === 'relancee'));
-    return `<div class="stage st-${e}" onclick="V.angle=null;go('demarches')"><div class="lab" style="margin:0">${n}</div><div class="n">${os.length}</div><div class="pts">${os.map(o => `<i title="${esc(o.titre)}" style="${orb(o.angle)}" onclick="event.stopPropagation();openItem('${o.id}')"></i>`).join('')}</div></div>`; }).join('');
+    return `<div class="stage st-${e}" onclick="V.angle=null;go('demarches')"><div class="lab" style="margin:0">${n}</div><div class="n">${os.length}</div><div class="pts">${os.map(o => `<i style="${orb(o.angle)}" onclick="event.stopPropagation();openItem('${o.id}')"><span class="tipb">${esc(nomCourt(o.titre, 40))}<small>${esc(infoOpp(o))}</small></span></i>`).join('')}</div></div>`; }).join('');
   return `
   <section class="sky"><div class="top"><span>${JOURS[today.getDay()]} ${court(TODAY)}</span><span class="dots"><i style="background:#ff8a4c"></i><i style="background:#ffc178"></i><i style="background:#b9a8ff"></i></span></div>
    <h1>${hello}</h1><p>${esc(ph.txt)}</p>${ph.o?`<div class="acts"><button class="btn glass" onclick="openItem('${ph.o}')">${ph.btn}</button></div>`:''}</section>
@@ -582,7 +586,7 @@ function docInfo(d){
 }
 function vDocs(){
   if(V.doc && DOCS[V.doc]) return docReader(DOCS[V.doc]);
-  const all = DATA.docs.map(docInfo).sort((a,b) => b.sc - a.sc || a.d.title.localeCompare(b.d.title));
+  const all = DATA.docs.filter(d => !state.arch[d.path]).map(docInfo).sort((a,b) => b.sc - a.sc || a.d.title.localeCompare(b.d.title));
   const now = all.filter(x => x.sc >= 50).slice(0, 6);
   const rest = all.filter(x => !now.includes(x));
   const g = {}; rest.forEach(x => (g[x.d.folder] = g[x.d.folder] || []).push(x));
@@ -662,6 +666,17 @@ function sheetContact(kind, id){
     ${inter.length?`<section><div class="lab">Échanges</div><ul class="tl">${inter.map(i => `<li class="${i.sens==='entrant'?'in':''}"><time>${court(i.date)} · ${esc(i.canal)}</time>${esc(i.resume)}</li>`).join('')}</ul></section>`:''}
    </div>`;
 }
+function infoOpp(o){
+  const xs = [];
+  const st = S[o.structure]; if(st && !o.titre.toLowerCase().includes(st.nom.toLowerCase().slice(0, 8))) xs.push(st.nom + (st.ville ? ', ' + st.ville : ''));
+  if(o.echeance) xs.push((diff(o.echeance) < 0 ? 'échéance passée ' : 'échéance ') + court(o.echeance) + (o.echeance.slice(0,4) !== TODAY.slice(0,4) ? '.' + o.echeance.slice(2,4) : ''));
+  if(o.montant) xs.push(Number(o.montant).toLocaleString('fr-FR') + ' €');
+  if(['envoyee','relancee'].includes(o.etape)){ if(o.depuis) xs.push((o.etape === 'relancee' ? 'relancée le ' : 'envoyée le ') + court(o.depuis));
+    const ra = o.reponse_attendue; if(ra) xs.push(/^20/.test(ra) ? 'réponse le ' + court(ra) : 'réponse : ' + ra); }
+  const nx = (o.taches||[]).map(id => T[id]).filter(t => t && !done(t) && !archived(t)).sort((a,b) => (due(a)||'9').localeCompare(due(b)||'9'))[0];
+  const l1 = xs.join(' · ');
+  return nx ? (l1 ? l1 + ' · ' : '') + 'prochain : ' + ((x => x.length > 40 ? x.slice(0, 39).trim() + '…' : x)(nx.court || nx.label)) : (l1 || ETAPES[o.etape].titre);
+}
 function infoAttente(a){
   if(a.rep) return 'a répondu le ' + court(a.rep.date);
   if(a.ra === 'jury') return 'réponse du jury · envoyée il y a ' + a.j + ' j';
@@ -701,16 +716,22 @@ function docReader(d){
   const p = d.path, mod = state.o[p] !== undefined, cs = state.a[p] || [];
   const head = `<div class="head"><button class="btn" onclick="V.doc=null;DE=null;DC=null;go('docs')">← Documents</button><div class="dtools"><span class="badge">modifié le ${esc(d.mtime)}</span>
     <button class="btn" onmousedown="DC={q:(getSelection()+'').trim().slice(0,300)}" onclick="DE=null;render();setTimeout(()=>$('dct')&&$('dct').focus(),20)">Commenter</button>
-    <button class="btn ${DE===p?'dark':''}" onclick="DC=null;DE=DE===p?null:'${esc(p)}';render()">Modifier</button></div></div>`;
+    <button class="btn ${DE===p?'dark':''}" onclick="editDoc()">Modifier</button>
+    <button class="btn ghost" onclick="archiveDoc()">${state.arch[p] ? 'Désarchiver' : 'Archiver'}</button></div></div>`;
   if(DE === p) return head + `<div class="dedit"><textarea id="dta" spellcheck="true">${esc(mod ? state.o[p] : d.raw)}</textarea>
     <div class="row"><button class="btn dark" onclick="saveDoc()">Enregistrer</button><button class="btn" onclick="DE=null;render()">Annuler</button>${mod?`<button class="btn ghost" onclick="resetDoc()">Revenir au fichier</button>`:''}</div></div>`;
   const com = DC ? `<div class="dcom">${DC.q?`<q>${esc(DC.q)}</q>`:'<small style="color:var(--muted)">Astuce : sélectionne un passage avant de cliquer sur Commenter pour le citer.</small>'}
     <textarea id="dct" placeholder="Ton commentaire. Claude en tiendra compte à la prochaine synchro (modifier le doc, ajouter ou changer une tâche)."></textarea>
     <div style="display:flex;gap:8px"><button class="btn dark" onclick="saveCom()">Envoyer à Claude</button><button class="btn" onclick="DC=null;render()">Annuler</button></div></div>` : '';
   const list = cs.length ? `<div style="display:flex;flex-direction:column;gap:6px;max-width:860px">${cs.map(n => `<div class="cmt">${n.quote?`<q>${esc(n.quote)}</q>`:''}${esc(n.text)}<span class="pend">en attente de synchro</span><button class="btn sm ghost x" title="Retirer" onclick="delCom('${n.id}')">×</button></div>`).join('')}</div>` : '';
-  const banner = mod ? `<div class="dmod">Modifié ici. Le fichier sera mis à jour à la prochaine synchro.</div>` : '';
+  const banner = (state.arch[p] ? `<div class="dmod">Archivé ici. Le fichier sera déplacé dans _archives/ à la prochaine synchro.</div>` : '') + (mod ? `<div class="dmod">Modifié ici. Le fichier sera mis à jour à la prochaine synchro.</div>` : '');
   return head + com + list + banner + `<article class="reader">${mod ? mdLite(state.o[p]) : d.html}</article>`;
 }
+function editDoc(){ DC = null; DE = DE === V.doc ? null : V.doc; render(); if(DE) setTimeout(() => $('dta') && $('dta').focus(), 20); }
+function archiveDoc(){ const p = V.doc; if(!p) return;
+  if(state.arch[p]){ delete state.arch[p]; save(); render(); toast('Archivage annulé.'); return; }
+  if(!confirm('Archiver ce document ? Il sera déplacé dans _archives/ à la prochaine synchro, avec les tâches qui y renvoient.')) return;
+  state.arch[p] = {ts: Date.now()}; DE = null; save(); render(); toast('Archivé. Déplacé dans _archives/ à la synchro.'); }
 function saveDoc(){ const d = DOCS[DE], v = $('dta').value;
   if(v === d.raw){ delete state.o[d.path]; delete state.ob[d.path]; }
   else { if(!(d.path in state.ob)) state.ob[d.path] = d.raw; state.o[d.path] = v; }
