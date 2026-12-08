@@ -206,6 +206,7 @@ main>*,.row3>*,.tiles>*,.projs>*,.docs>*{min-width:0}
 .cmt .x{position:absolute;right:6px;top:4px}.dmod{background:#fff7ee;border-radius:12px;padding:9px 14px;font-size:13px;color:#9a3412;max-width:860px}
 .dr .tg{font-size:11px;color:#c2410c;margin-left:6px;font-weight:500}
 .vban.ig{flex-wrap:wrap}.vban .igt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}.vban .igt small{color:var(--muted);font-size:12px}.vban .igb{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}.vban .igb .btn{margin-left:0}.igang{font:inherit;font-size:12px;border:1px solid var(--line,#e4e4e7);border-radius:999px;padding:4px 8px;background:var(--white);color:#3f3f46}.igplus{margin:-4px 0 12px 4px}
+.majb{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:10px 18px;background:#18181b;color:#fff;font:500 13px -apple-system,sans-serif;box-shadow:0 8px 24px #0003;cursor:pointer}
 @media (max-width:1100px){.row3{grid-template-columns:1fr 1fr}.row3>:first-child{grid-column:1/-1}.docs,.projs{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)}aside{display:none}
@@ -837,6 +838,21 @@ async function connectFolder(){ if(syncOk) return; if(!('showDirectoryPicker' in
 // ---------------------------------------------------------------- démarrage
 const h0 = location.hash.slice(1); if(VUES.some(v => v[0] === h0)) V.view = h0;
 render(); writeEtat(false);
+
+// nouvelle version de la page (Claude ou un agent a relancé build.py) : rechargement
+let majVue = 0, majDispo = false;
+async function checkMaj(){
+  const root = await rootHandle(false); if(!root) return;
+  try{ const f = await (await root.getFileHandle('TABLEAU_DE_BORD.html')).getFile();
+    if(!majVue){ majVue = f.lastModified; return; }
+    if(f.lastModified > majVue + 1000 && !majDispo){ majDispo = true;
+      const ouvert = document.querySelector('.sheet.on') || (document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName));
+      if(!ouvert && document.visibilityState === 'visible'){ await writeEtat(false); location.reload(); return; }
+      const b = document.createElement('button'); b.className = 'majb'; b.textContent = 'Nouvelle version du tableau · Recharger';
+      b.onclick = async () => { await writeEtat(false); location.reload(); }; document.body.appendChild(b); } }catch(e){}
+}
+setInterval(checkMaj, 30000); checkMaj();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkMaj(); });
 </script>
 </body>
 </html>
